@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Pickup Location</title>
+    <style>
+        #map { height: 400px; width: 100%; }
+        #address-display { margin: 10px 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Select Your Pickup Location</h2>
+    <div id="address-display">Click on the map or drag the marker to select your location.</div>
+    <div id="map"></div>
+    <button id="confirm-location-btn" onclick="confirmLocation()">Confirm Location</button>
+
+    <script>
+        // You would pass the trackingId dynamically, e.g., from the URL
+        const trackingId = new URLSearchParams(window.location.search).get('id');
+        
+        let map, marker, geocoder;
+        const defaultLocation = { lat: 19.0760, lng: 72.8777 }; // Default: Mumbai
+
+        function initMap() {
+            geocoder = new google.maps.Geocoder();
+            
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: defaultLocation,
+                zoom: 13,
+            });
+
+            marker = new google.maps.Marker({
+                position: defaultLocation,
+                map: map,
+                draggable: true,
+                title: 'Pickup Location'
+            });
+
+            // Update address when marker is dragged
+            marker.addListener('dragend', () => {
+                geocodePosition(marker.getPosition());
+            });
+
+            // Allow user to click on map to reposition marker
+            map.addListener('click', (event) => {
+                marker.setPosition(event.latLng);
+                geocodePosition(event.latLng);
+            });
+
+            // Initial geocode
+            geocodePosition(marker.getPosition());
+        }
+
+        function geocodePosition(position) {
+            geocoder.geocode({ location: position })
+                .then((response) => {
+                    if (response.results[0]) {
+                        const address = response.results[0].formatted_address;
+                        document.getElementById('address-display').innerText = `Selected: ${address}`;
+                    } else {
+                        window.alert('No results found');
+                    }
+                })
+                .catch((e) => window.alert('Geocoder failed due to: ' + e));
+        }
+
+        async function confirmLocation() {
+            const position = marker.getPosition();
+            const address = document.getElementById('address-display').innerText.replace('Selected: ', '');
+            
+            try {
+                const response = await fetch(`https://rehire-plunder-doorpost.ngrok-free.dev/api/pickup/location/${trackingId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: position.lat(),
+                        longitude: position.lng(),
+                        address: address
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Location confirmed successfully!');
+                    window.location.href = `https://rehire-plunder-doorpost.ngrok-free.dev/pages/user-track.html?id=${trackingId}`;
+                }
+            } catch (error) {
+                alert('Failed to save location.');
+            }
+        }
+    </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDW_pp3yjeRqxSyseCQtRFRqKswTRQNHkk&callback=initMap" defer></script>
+</body>
+</html>

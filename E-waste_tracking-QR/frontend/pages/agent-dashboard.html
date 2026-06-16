@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Agent - E-Waste Tracker</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="card login-card">
+                <div class="logo">♻️</div>
+                <h1>NGO Agent Login</h1>
+                <p class="subtitle">Enter your credentials to record pickups</p>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="agent@ngo.org" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span id="loginBtnText">Login</span>
+                    </button>
+                </form>
+                
+                <div id="loginError" class="error-message"></div>
+                <p class="demo-note">Demo: agent@ngo.org / test123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="logo-small">♻️</span>
+                <span>E-Waste Tracker</span>
+            </div>
+            <div class="nav-menu">
+                <span id="agentName" class="agent-name"></span>
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="dashboard-grid">
+                <!-- New Pickup Form -->
+                <div class="card pickup-card">
+                    <h2>📦 New E-Waste Pickup</h2>
+                    <p class="card-subtitle">Record a new collection and send tracking QR to user</p>
+                    
+                    <form id="pickupForm">
+                        <div class="form-group">
+                            <label>User Email Address *</label>
+                            <input type="email" id="userEmail" placeholder="user@example.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Item Description *</label>
+                            <input type="text" id="itemDescription" placeholder="e.g., Old Laptop, Phone, Monitor" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Estimated Weight (kg) *</label>
+                            <input type="number" id="estimatedWeight" step="0.1" min="0.1" placeholder="2.5" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="useLocation">
+                                <span>Include current location</span>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-block">
+                            <span id="submitBtnText">Confirm Pickup & Send QR</span>
+                        </button>
+                    </form>
+                    
+                    <div id="pickupMessage" class="message"></div>
+                </div>
+
+                <!-- Recent Pickups -->
+                <div class="card recent-card">
+                    <h2>📋 Recent Pickups</h2>
+                    <div id="recentPickups" class="pickup-list">
+                        <div class="loading-spinner">Loading recent pickups...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/agent.js"></script>
+</body>
+</html>

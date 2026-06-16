@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your E-Waste</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="tracking-body">
+    <div id="searchScreen" class="screen active">
+        <div class="tracking-container">
+            <div class="card track-search-card">
+                <div class="track-logo">♻️</div>
+                <h1>Track Your E-Waste</h1>
+                <p class="track-subtitle">Enter your Tracking ID from your email</p>
+                
+                <div class="search-box">
+                    <div class="form-group">
+                        <label>Tracking ID</label>
+                        <input type="text" id="trackingIdInput" placeholder="e.g., 550e8400-e29b-41d4-a716-446655440000" autocomplete="off">
+                    </div>
+                    
+                    <button id="trackBtn" class="btn btn-primary btn-block">🔍 Track Item</button>
+                </div>
+                
+                <div id="searchError" class="error-message" style="display: none;"></div>
+                
+                <div class="track-footer">
+                    <a href="../index.html" class="back-link">← Back to Home</a>
+                    <p class="demo-note">Demo Tracking ID: Copy from email after pickup</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultsScreen" class="screen">
+        <div class="results-container">
+            <div class="results-header">
+                <button id="backBtn" class="btn btn-outline">← Track Another Item</button>
+                <h1>♻️ E-Waste Tracking</h1>
+            </div>
+                <div id="trackingContent">
+            </div>
+        </div>
+    </div>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDW_pp3yjeRqxSyseCQtRFRqKswTRQNHkk"></script>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/tracking.js"></script>
+</body>
+</html>

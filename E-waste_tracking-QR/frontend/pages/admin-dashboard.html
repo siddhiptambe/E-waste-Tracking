@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - E-Waste Tracker</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="card login-card">
+                <div class="logo">🛠️</div>
+                <h1>Admin Login</h1>
+                <p class="subtitle">Secure access for facility managers</p>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="admin@ewaste.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span id="loginBtnText">Login</span>
+                    </button>
+                </form>
+                
+                <div id="loginError" class="error-message"></div>
+                <a href="../index.html" class="back-link">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="logo-small">🛠️</span>
+                <span>Admin Dashboard</span>
+            </div>
+            <div class="nav-menu">
+                <span id="adminName" class="agent-name"></span>
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card-small">
+                    <span class="stat-icon">📦</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalPickups">-</span>
+                        <span class="stat-label">Total Pickups</span>
+                    </div>
+                </div>
+                <div class="stat-card-small">
+                    <span class="stat-icon">⚖️</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalWeight">-</span>
+                        <span class="stat-label">Total Weight (kg)</span>
+                    </div>
+                </div>
+                <div class="stat-card-small">
+                    <span class="stat-icon">♻️</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="recycledCount">-</span>
+                        <span class="stat-label">Recycled</span>
+                    </div>
+                </div>
+                <div class="stat-card-small">
+                    <span class="stat-icon">🌱</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalCredits">-</span>
+                        <span class="stat-label">Credits Issued</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid-admin">
+                <!-- Update Status Panel -->
+                <div class="card">
+                    <h2>📝 Update Pickup Status</h2>
+                    <form id="statusUpdateForm">
+                        <div class="form-group">
+                            <label>Tracking ID</label>
+                            <input type="text" id="updateTrackingId" placeholder="Enter tracking ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label>New Status</label>
+                            <select id="newStatus" required>
+                                <option value="">Select Status</option>
+                                <option value="AT_FACILITY">Arrived at Facility</option>
+                                <option value="PROCESSING">Processing</option>
+                                <option value="RECYCLED">Recycled</option>
+                                <option value="CREDITS_ISSUED">Credits Issued</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location (Optional)</label>
+                            <input type="text" id="updateLocation" placeholder="e.g., Recycling Unit B">
+                        </div>
+                        <div class="form-group">
+                            <label>Notes (Optional)</label>
+                            <textarea id="updateNotes" rows="2" placeholder="Additional information"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-block">Update Status</button>
+                    </form>
+                    <div id="updateMessage" class="message"></div>
+                </div>
+
+                <!-- Search Pickup -->
+                <div class="card">
+                    <h2>🔍 Search Pickup</h2>
+                    <div class="form-group">
+                        <label>Search by Email or Tracking ID</label>
+                        <input type="text" id="searchInput" placeholder="Enter email or tracking ID">
+                    </div>
+                    <button id="searchBtn" class="btn btn-primary btn-block">Search</button>
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+            </div>
+
+            <!-- Recent Updates Table -->
+            <div class="card table-card">
+                <h2>📋 Recent Pickups</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tracking ID</th>
+                                <th>User Email</th>
+                                <th>Item</th>
+                                <th>Weight</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pickupsTableBody">
+                            <tr><td colspan="7" class="loading-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script>
+        // Admin Dashboard JavaScript
+        const API_URL = 'http://localhost:5000/api';
+        let authToken = localStorage.getItem('adminToken');
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const dashboardScreen = document.getElementById('dashboardScreen');
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const statusUpdateForm = document.getElementById('statusUpdateForm');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+
+        // Check auth on load
+        if (authToken) {
+            verifyAdminToken();
+        }
+
+        // Login Handler
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.token;
+                    localStorage.setItem('adminToken', authToken);
+                    document.getElementById('adminName').textContent = data.admin.fullName;
+                    showDashboard();
+                    loadDashboardData();
+                } else {
+                    document.getElementById('loginError').textContent = data.error || 'Login failed';
+                }
+            } catch (error) {
+                document.getElementById('loginError').textContent = 'Network error';
+            }
+        });
+
+        // Status Update Handler
+        statusUpdateForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const trackingId = document.getElementById('updateTrackingId').value;
+            const status = document.getElementById('newStatus').value;
+            const location = document.getElementById('updateLocation').value;
+            const notes = document.getElementById('updateNotes').value;
+            
+            const messageDiv = document.getElementById('updateMessage');
+            messageDiv.innerHTML = '<span class="loading">Updating...</span>';
+            
+            try {
+                const response = await fetch(`${API_URL}/pickup/status/${trackingId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ status, location, notes, updatedBy: 'Admin' })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.innerHTML = '<span class="success-message">✅ Status updated successfully!</span>';
+                    statusUpdateForm.reset();
+                    loadDashboardData();
+                } else {
+                    messageDiv.innerHTML = `<span class="error-message">${data.error}</span>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<span class="error-message">Network error</span>';
+            }
+        });
+
+        // Search Handler
+        searchBtn.addEventListener('click', async () => {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.innerHTML = '<span class="loading">Searching...</span>';
+            
+            try {
+                const response = await fetch(`${API_URL}/pickup/search?q=${encodeURIComponent(query)}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.pickups.length > 0) {
+                    resultsDiv.innerHTML = data.pickups.map(p => `
+                        <div class="search-result-item">
+                            <div><strong>ID:</strong> ${p.id.slice(0, 8)}...</div>
+                            <div><strong>Email:</strong> ${p.user_email}</div>
+                            <div><strong>Status:</strong> ${p.status}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    resultsDiv.innerHTML = '<p>No results found</p>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<span class="error-message">Search failed</span>';
+            }
+        });
+
+        // Load Dashboard Data
+        async function loadDashboardData() {
+            try {
+                const response = await fetch(`${API_URL}/pickup/admin/stats`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalPickups').textContent = data.stats.totalPickups;
+                    document.getElementById('totalWeight').textContent = data.stats.totalWeight.toFixed(1);
+                    document.getElementById('recycledCount').textContent = data.stats.recycledCount;
+                    document.getElementById('totalCredits').textContent = data.stats.totalCredits.toFixed(1);
+                    
+                    // Populate table
+                    const tbody = document.getElementById('pickupsTableBody');
+                    tbody.innerHTML = data.recentPickups.map(p => `
+                        <tr>
+                            <td><code>${p.id.slice(0, 8)}...</code></td>
+                            <td>${p.user_email}</td>
+                            <td>${p.item_description}</td>
+                            <td>${p.estimated_weight_kg} kg</td>
+                            <td><span class="status-badge status-${p.status.toLowerCase()}">${p.status}</span></td>
+                            <td>${new Date(p.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn-small" onclick="quickUpdate('${p.id}')">Update</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        function showDashboard() {
+            loginScreen.classList.remove('active');
+            dashboardScreen.classList.add('active');
+        }
+
+        function showLogin() {
+            dashboardScreen.classList.remove('active');
+            loginScreen.classList.add('active');
+            authToken = null;
+        }
+
+        async function verifyAdminToken() {
+            try {
+                const response = await fetch(`${API_URL}/auth/admin/verify`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                
+                if (data.valid) {
+                    showDashboard();
+                    loadDashboardData();
+                } else {
+                    localStorage.removeItem('adminToken');
+                    showLogin();
+                }
+            } catch (error) {
+                showLogin();
+            }
+        }
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('adminToken');
+            showLogin();
+        });
+
+        window.quickUpdate = function(trackingId) {
+            document.getElementById('updateTrackingId').value = trackingId;
+            document.getElementById('updateTrackingId').scrollIntoView({ behavior: 'smooth' });
+        };
+    </script>
+</body>
+</html>
